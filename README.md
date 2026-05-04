@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HealthCare Platform
 
-## Getting Started
+A production-grade full-stack healthcare management platform built with Next.js 14 (App Router), TypeScript, Appwrite, and Tailwind CSS.
 
-First, run the development server:
+## Tech Stack
+
+- **Frontend**: Next.js 16 (App Router), TypeScript
+- **Styling**: Tailwind CSS v4 + custom dark theme
+- **Backend**: Appwrite (Auth, Database, Storage)
+- **Forms**: React Hook Form + Zod v4
+- **Notifications**: Twilio SMS
+- **Error Monitoring**: Sentry
+- **Deployment**: Vercel
+
+## Features
+
+- Patient registration with multi-step form
+- Appointment scheduling with double-booking prevention
+- Admin dashboard with analytics and appointment management
+- Medical records upload/download (PDF + images)
+- SMS notifications via Twilio
+- Role-based access (admin passkey)
+- Audit logging
+- Pagination, search, and filtering
+
+## Project Structure
+
+```
+src/
+├── app/                    # Next.js App Router pages
+│   ├── admin/              # Admin dashboard
+│   ├── patients/[userId]/  # Patient flows
+│   └── globals.css
+├── components/
+│   ├── admin/              # Admin-specific components
+│   ├── forms/              # Form components
+│   └── ui/                 # Reusable UI primitives
+├── hooks/                  # Custom React hooks
+├── lib/                    # Config, utils, validation, constants
+├── services/               # API/Appwrite service layer
+└── types/                  # TypeScript types
+scripts/
+└── setup-appwrite.ts       # Database setup script
+```
+
+## Setup
+
+### 1. Clone and install
+
+```bash
+git clone <repo>
+cd healthcare-platform
+npm install
+```
+
+### 2. Configure environment variables
+
+Copy `.env.local` and fill in your values:
+
+```bash
+cp .env.local .env.local
+```
+
+Required variables:
+
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_APPWRITE_ENDPOINT` | Appwrite endpoint (e.g. `https://cloud.appwrite.io/v1`) |
+| `NEXT_PUBLIC_APPWRITE_PROJECT_ID` | Your Appwrite project ID |
+| `APPWRITE_API_KEY` | Server-side API key with full permissions |
+| `NEXT_PUBLIC_DATABASE_ID` | Appwrite database ID |
+| `NEXT_PUBLIC_PATIENT_COLLECTION_ID` | `patients` |
+| `NEXT_PUBLIC_APPOINTMENT_COLLECTION_ID` | `appointments` |
+| `NEXT_PUBLIC_MEDICAL_RECORD_COLLECTION_ID` | `medical_records` |
+| `NEXT_PUBLIC_AUDIT_LOG_COLLECTION_ID` | `audit_logs` |
+| `NEXT_PUBLIC_STORAGE_BUCKET_ID` | `medical_files` |
+| `NEXT_PUBLIC_ADMIN_PASSKEY` | Admin access passkey |
+| `TWILIO_ACCOUNT_SID` | Twilio account SID |
+| `TWILIO_AUTH_TOKEN` | Twilio auth token |
+| `TWILIO_PHONE_NUMBER` | Twilio phone number |
+| `NEXT_PUBLIC_SENTRY_DSN` | Sentry DSN |
+
+### 3. Set up Appwrite
+
+Create a project at [cloud.appwrite.io](https://cloud.appwrite.io), then run:
+
+```bash
+npm run setup:appwrite
+```
+
+This creates all collections, attributes, and the storage bucket automatically.
+
+### 4. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Admin Access
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Navigate to `/?admin=true` or click the "Admin" link on the home page. Enter your `NEXT_PUBLIC_ADMIN_PASSKEY` to access the dashboard at `/admin`.
 
-## Learn More
+## Deployment (Vercel)
 
-To learn more about Next.js, take a look at the following resources:
+1. Push to GitHub
+2. Import project in Vercel
+3. Add all environment variables from `.env.local`
+4. Deploy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Database Schema
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Patients
+`userId`, `name`, `email`, `phone`, `birthDate`, `gender`, `address`, `occupation`, `emergencyContactName`, `emergencyContactNumber`, `primaryPhysician`, `insuranceProvider`, `insurancePolicyNumber`, `allergies`, `currentMedication`, `familyMedicalHistory`, `pastMedicalHistory`, `identificationType`, `identificationNumber`, `privacyConsent`
 
-## Deploy on Vercel
+### Appointments
+`userId`, `patient` (ref), `primaryPhysician`, `schedule`, `status`, `reason`, `note`, `cancellationReason`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Medical Records
+`patientId`, `fileId`, `fileName`, `fileType`, `fileSize`, `description`, `uploadedAt`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Audit Logs
+`adminId`, `action`, `targetId`, `targetType`, `details`
