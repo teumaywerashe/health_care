@@ -8,7 +8,6 @@
     "start": "next start",
     "lint": "next lint",
     "setup:appwrite": "ts-node --skip-project scripts/setup-appwrite.ts",
-    "reset:appwrite": "ts-node --skip-project scripts/reset-appwrite.ts",
     "seed": "ts-node --skip-project scripts/seed.ts"
   },
   "dependencies": {
@@ -55,11 +54,9 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "dotenv": "^17.4.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "tailwindcss": "^4",
-    "ts-node": "^10.9.2",
     "typescript": "^5"
   }
 }
